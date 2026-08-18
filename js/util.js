@@ -248,6 +248,15 @@
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   };
 
+  /**
+   * Bildpfad aufloesen. In der Einzeldatei-Fassung stehen die Bilder als
+   * Data-URL in window.BILDER, sonst liegen sie als Dateien unter bilder/.
+   */
+  U.bildQuelle = function (pfad) {
+    if (global.BILDER && global.BILDER[pfad]) return global.BILDER[pfad];
+    return pfad;
+  };
+
   U.prozent = function (a, b) { return b > 0 ? Math.round(a / b * 100) : 0; };
 
   U.balken = function (p, breite) {

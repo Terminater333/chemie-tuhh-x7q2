@@ -201,7 +201,7 @@
     // ------------------------------------------------ Frage mit Bild-Optionen
     function bildAnzeige() {
       return '<figure class="fbild">' +
-        '<img src="' + U.esc(q.bild) + '" alt="Original-Ausschnitt zu Frage ' + U.esc(q.id) + '" loading="lazy">' +
+        '<img src="' + U.esc(U.bildQuelle(q.bild)) + '" alt="Original-Ausschnitt zu Frage ' + U.esc(q.id) + '" loading="lazy">' +
         '<figcaption>Original-Ausschnitt · die richtige Antwort ist angekreuzt · zum Vergrößern tippen</figcaption>' +
         '</figure>';
     }
