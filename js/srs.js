@@ -32,6 +32,7 @@
       versuche: 0,
       fehler: 0,
       geraten: 0,      // "war geraten" und trotzdem richtig
+      erst: 0,         // Zeitpunkt der allerersten Antwort (fuer das Tagesplan-Soll)
       letzteOk: null,  // true/false/null
       wackelig: false,
       ignoriert: false,
@@ -77,6 +78,7 @@
     jetzt = jetzt == null ? Date.now() : jetzt;
     var tag = U.tagKey(jetzt);
 
+    if (!z.erst) z.erst = jetzt;
     z.versuche++;
     z.letzteOk = !!ok;
     z.verlauf.push({ t: jetzt, ok: !!ok, g: !!geraten });

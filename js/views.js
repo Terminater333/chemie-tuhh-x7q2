@@ -10,100 +10,88 @@
   UI.registriere('start', function (haupt) {
     var p = Plan.heute();
     var fo = Stats.fortschritt();
+    var gesamtHeute = p.faellig.length + p.neuOffen;
     var h = '';
 
-    // ---- Tagesplan
-    h += '<section class="karte plan">';
-    h += '<div class="plan-kopf"><span class="plan-heute">HEUTE, ' + U.esc(U.datumLang(p.jetzt)) + '</span>' +
-      '<span class="plan-rest">' + (p.tageBis > 0 ? 'noch ' + p.tageBis + ' Tag' + (p.tageBis === 1 ? '' : 'e') : 'Klausurtag') + '</span></div>';
+    // ---- Kopf: Datum und Countdown
+    h += '<div class="heute"><span class="heute-tag">' + U.esc(U.datumLang(p.jetzt)) + '</span>' +
+      '<span class="heute-rest">' + (p.tageBis > 0 ? 'noch ' + p.tageBis + ' Tag' + (p.tageBis === 1 ? '' : 'e') : 'Klausurtag') + '</span></div>';
 
-    if (p.faellig.length) {
-      h += '<button class="plan-zeile" id="startFaellig"><span class="pz-pfeil">▸</span>' +
-        '<span class="pz-text"><b>' + p.faellig.length + '</b> fällige Wiederholung' + (p.faellig.length === 1 ? '' : 'en') + '</span>' +
-        '<span class="pz-knopf">Start</span></button>';
+    // ---- unterbrochene Sitzung hat Vorrang vor allem anderen
+    var offen = Sitzung.fortsetzen();
+    if (offen) {
+      h += '<button class="grossknopf gk-weiter" id="fsWeiter">' +
+        '<span class="gk-zeile1">Weitermachen</span>' +
+        '<span class="gk-zeile2">' + U.esc(offen.titel) + ' · Frage ' + (offen.pos + 1) + ' von ' + offen.ids.length + '</span>' +
+        '</button>';
+      h += '<button class="nebenlink" id="fsVerwerfen">Sitzung verwerfen und neu anfangen</button>';
     }
-    if (p.neuOffen > 0) {
-      var tn = p.neuThemen.slice(0, 4).map(function (t) { return 'Thema ' + t; }).join(', ');
-      h += '<button class="plan-zeile" id="startNeu"><span class="pz-pfeil">▸</span>' +
-        '<span class="pz-text"><b>' + p.neuOffen + '</b> neue Fragen' + (tn ? ' <span class="pz-klein">(' + U.esc(tn) + ')</span>' : '') + '</span>' +
-        '<span class="pz-knopf">Start</span></button>';
-    }
-    if (!p.faellig.length && !p.neuOffen) {
-      h += '<div class="plan-leer">' + (p.keineNeuenMehr
-        ? 'Endspurt: keine neuen Fragen mehr. Nichts fällig gerade — mach eine Klausursimulation oder geh die Fallen durch.'
-        : 'Nichts fällig gerade. Freies Üben oder Klausursimulation.') + '</div>';
-    }
-    if (p.faellig.length || p.neuOffen) {
-      h += '<div class="plan-zeit">geschätzte Zeit: ' + p.minuten + ' Minuten</div>';
-      if (p.faellig.length && p.neuOffen) {
-        h += '<button class="knopf knopf-haupt breit" id="startAlles">Tagesplan starten (' +
-          (p.faellig.length + p.neuOffen) + ' Fragen)</button>';
+
+    // ---- der eine grosse Knopf
+    if (!offen) {
+      if (gesamtHeute > 0) {
+        h += '<button class="grossknopf" id="startAlles">' +
+          '<span class="gk-zeile1">Lernen</span>' +
+          '<span class="gk-zeile2">' + gesamtHeute + ' Fragen · etwa ' + p.minuten + ' Minuten</span>' +
+          '</button>';
+        var teile = [];
+        if (p.faellig.length) teile.push('<button class="nebenlink" id="startFaellig">nur die ' +
+          p.faellig.length + ' Wiederholungen</button>');
+        if (p.neuOffen) teile.push('<button class="nebenlink" id="startNeu">nur die ' +
+          p.neuOffen + ' neuen Fragen</button>');
+        if (teile.length > 1) h += '<div class="nebenreihe">' + teile.join('') + '</div>';
+      } else {
+        h += '<div class="karte ruhe"><p>' + (p.keineNeuenMehr
+          ? 'Endspurt — keine neuen Fragen mehr. Gerade ist nichts fällig.'
+          : 'Gerade ist nichts fällig. Gut gemacht.') +
+          '</p><p class="klein">Mach eine Klausursimulation oder geh die Fallen durch.</p></div>';
       }
     }
     if (p.keineNeuenMehr && p.neuGesamtOffen > 0) {
-      h += '<div class="plan-note">Letzte 1,5 Tage: keine neuen Fragen mehr (' + p.neuGesamtOffen +
-        ' ungesehen). Jetzt zählt nur noch Wiederholen und Simulieren.</div>';
-    }
-    h += '</section>';
-
-    // ---- laufende Sitzung
-    var offen = Sitzung.fortsetzen();
-    if (offen) {
-      h += '<section class="karte fortsetzen"><div class="fs-text">Unterbrochene Sitzung: <b>' +
-        U.esc(offen.titel) + '</b> — Frage ' + (offen.pos + 1) + ' von ' + offen.ids.length + '</div>' +
-        '<div class="fs-knoepfe"><button class="knopf knopf-haupt" id="fsWeiter">Weitermachen</button>' +
-        '<button class="knopf knopf-leise" id="fsVerwerfen">Verwerfen</button></div></section>';
+      h += '<div class="plan-note">Letzte 1,5 Tage vor der Klausur: keine neuen Fragen mehr. ' +
+        'Jetzt zählt nur noch Wiederholen und Simulieren.</div>';
     }
 
-    // ---- Fortschritt
-    h += '<section class="karte fortschritt"><h2>Fortschritt</h2>';
-    h += fortschrittZeile('TEIL A + B', fo.ab);
-    h += fortschrittZeile('TEIL C', fo.c);
+    // ---- Stand, kompakt
+    h += '<section class="karte fortschritt"><h2>Dein Stand</h2>';
+    h += fortschrittZeile('Teil A + B', fo.ab);
+    h += fortschrittZeile('Teil C', fo.c);
     h += '<div class="trenner"></div>';
     h += '<div class="punkte"><span class="pk-label">erwartete Punktzahl</span>' +
       '<span class="pk-wert">' + fo.punkte + '</span><span class="pk-max">von 100</span></div>';
-    h += '<div class="punkte-rechnung">' +
-      fo.ab.prozent + '% × 24 P (A) + ' + fo.ab.prozent + '% × 34 P (B) + ' +
-      fo.c.prozent + '% × 42 P × 0,7 (C) = ' +
+    h += '<details class="aufklapp"><summary>Wie wird das gerechnet?</summary>' +
+      '<div class="punkte-rechnung">' +
+      fo.ab.prozent + ' % × 24 P (Teil A) + ' + fo.ab.prozent + ' % × 34 P (Teil B) + ' +
+      fo.c.prozent + ' % × 42 P × 0,7 (Teil C)<br>= ' +
       fo.punkteA.toFixed(1) + ' + ' + fo.punkteB.toFixed(1) + ' + ' + fo.punkteC.toFixed(1) +
-      ' = ' + fo.punkte + ' P</div>';
-    h += '<div class="punkte-note">Bestehensgrenze relativ, zwischen 40 und 60 Punkten. ' +
-      'Prozent = Anteil der Fragen mit Status „sitzt" (3× richtig an 3 verschiedenen Tagen).</div>';
-    h += '<button class="knopf knopf-leise breit" data-ziel="themen">Themenübersicht ansehen</button>';
+      ' = ' + fo.punkte + ' P</div>' +
+      '<p class="klein">Prozent = Anteil der Fragen mit Status „sitzt": 3× richtig an 3 verschiedenen Tagen. ' +
+      'Bestehensgrenze relativ, zwischen 40 und 60 Punkten.</p></details>';
     h += '</section>';
 
-    // ---- Modi
-    h += '<h2 class="abschnitt">Üben</h2><div class="kacheln">';
-    h += UI.kachel({ titel: 'Fahrschul-Modus', text: 'Teil A + B, Frage für Frage', icon: '🚦', ziel: 'frei', param: 'AB', zahl: fo.ab.gesamt });
-    h += UI.kachel({ titel: 'Teil-C-Modus', text: '5 Aussagen, Teilpunkte 0–3', icon: '🅲', ziel: 'teilc', zahl: fo.c.gesamt });
-    h += UI.kachel({ titel: 'Regel-Kompendium', text: 'Alle Regeln je Thema — dein Spickzettel', icon: '📐', ziel: 'kompendium' });
-    h += UI.kachel({ titel: 'Freies Üben', text: 'Filter frei kombinierbar', icon: '🎛', ziel: 'frei' });
-    h += UI.kachel({ titel: 'Klausursimulation', text: '24 + 17 + 14 Aufgaben, 120 Minuten', icon: '⏱', ziel: 'simulation' });
-    h += UI.kachel({ titel: 'Alle Fragen', text: 'Durchsuchen, nachschlagen, zurücksetzen', icon: '🔎', ziel: 'suche', zahl: Pool.alle().length });
+    // ---- die sechs Dinge, die er wirklich braucht
+    h += '<div class="kacheln">';
+    h += UI.kachel({ titel: 'Teil A + B üben', text: 'Wiedererkennen, Frage für Frage', icon: '🚦', ziel: 'frei', param: 'AB', zahl: fo.ab.prozent + ' %' });
+    h += UI.kachel({ titel: 'Teil C üben', text: '5 Aussagen · 42 der 100 Punkte', icon: '🅲', ziel: 'teilc', zahl: fo.c.prozent + ' %' });
+    h += UI.kachel({ titel: 'Regeln zum Nachlesen', text: 'Dein Spickzettel für Teil C', icon: '📐', ziel: 'kompendium' });
     h += UI.kachel({ titel: 'Fallen', text: 'Zwei Minuten. Am Klausurmorgen nochmal.', icon: '⚠', ziel: 'fallen', klasse: 'kachel-warn' });
+    h += UI.kachel({ titel: 'Klausursimulation', text: '55 Aufgaben, 120 Minuten, Punktzahl', icon: '⏱', ziel: 'simulation' });
+    h += UI.kachel({ titel: 'Alle Fragen durchsuchen', text: Pool.alle().length + ' Fragen zum Nachschlagen', icon: '🔎', ziel: 'suche' });
+    h += '</div>';
+
+    // ---- alles Weitere weggeklappt
+    h += '<details class="aufklapp mehr"><summary>Mehr</summary><div class="kacheln">';
+    h += UI.kachel({ titel: 'Themenübersicht', text: 'alle 31 Themen mit Prozentbalken', icon: '📊', ziel: 'themen' });
+    h += UI.kachel({ titel: 'Freies Üben', text: 'Filter frei kombinieren', icon: '🎛', ziel: 'frei' });
+    h += UI.kachel({ titel: 'Lernstand übertragen', text: 'zwischen Handy und PC abgleichen', icon: '🔄', ziel: 'stand' });
     h += UI.kachel({ titel: 'Problemfälle', text: Pool.problemfaelle().length + ' nicht freigegebene Fragen', icon: '🚧', ziel: 'problem' });
     h += '</div>';
-
-    // ---- Stand
-    h += '<h2 class="abschnitt">Lernstand</h2><div class="kacheln kacheln-2">';
-    h += '<button class="kachel" id="standKopieren"><span class="kachel-icon">📋</span>' +
-      '<span class="kachel-body"><span class="kachel-titel">Stand kopieren</span>' +
-      '<span class="kachel-text">in die Zwischenablage</span></span></button>';
-    h += '<button class="kachel" data-ziel="stand"><span class="kachel-icon">📥</span>' +
-      '<span class="kachel-body"><span class="kachel-titel">Stand einfügen</span>' +
-      '<span class="kachel-text">von Handy oder PC übernehmen</span></span></button>';
-    h += '</div>';
-
-    h += '<div class="fusszeile">' + Pool.alle().length + ' Fragen · Katalog ' +
-      U.esc(global.KATALOG.version) + ' · Klausur ' + U.esc(U.datumKurz(U.KLAUSUR.getTime())) + ' 14:00' +
-      ' · <a href="#" id="hilfeLink">Tastatur &amp; Hilfe</a></div>';
+    h += '<div class="fusszeile">' + Pool.alle().length + ' Fragen · Klausur ' +
+      U.esc(U.datumKurz(U.KLAUSUR.getTime())) + ' um 14:00' +
+      ' · <a href="#" id="hilfeLink">Tastatur &amp; Hilfe</a></div></details>';
 
     haupt.innerHTML = h;
     UI.kachelnVerdrahten(haupt);
-    haupt.querySelectorAll('[data-ziel]').forEach(function (b) {
-      if (b.classList.contains('kachel')) return;
-      b.onclick = function () { UI.gehe(b.getAttribute('data-ziel'), b.getAttribute('data-param')); };
-    });
 
     var bF = document.getElementById('startFaellig');
     if (bF) bF.onclick = function () { starteTagesplan({ nurFaellig: true }); };
@@ -117,27 +105,24 @@
     var fv = document.getElementById('fsVerwerfen');
     if (fv) fv.onclick = function () { Sitzung.beenden(); UI.neuZeichnen(); };
 
-    document.getElementById('standKopieren').onclick = standKopieren;
     document.getElementById('hilfeLink').onclick = function (e) { e.preventDefault(); hilfeDialog(); };
   });
 
   function fortschrittZeile(name, z) {
-    return '<div class="fz"><div class="fz-kopf"><span class="fz-name">' + name + '</span>' +
-      '<span class="fz-prozent">' + z.prozent + ' %</span>' +
-      '<span class="fz-zahl">(' + z.sitzt + ' / ' + z.gesamt + ' sitzen)</span></div>' +
-      UI.balken(z.prozent) + '</div>';
+    return '<div class="fz"><div class="fz-kopf"><span class="fz-name">' + U.esc(name) + '</span>' +
+      '<span class="fz-prozent ' + U.ampel(z.prozent) + '">' + z.prozent + ' %</span></div>' +
+      UI.balken(z.prozent) +
+      '<div class="fz-zahl">' + z.sitzt + ' von ' + z.gesamt + ' sitzen</div></div>';
   }
 
   function starteTagesplan(opts) {
     var liste = Plan.warteschlange(opts);
     if (!liste.length) { UI.meldung('Nichts zu tun gerade.', 'info'); return; }
-    var neuAnzahl = liste.filter(function (q) { return SRS.istNeu(St.zustandLesen(q.id)); }).length;
     Sitzung.starten({
       typ: 'tagesplan',
       titel: opts.nurFaellig ? 'Fällige Wiederholungen' : (opts.nurNeu ? 'Neue Fragen' : 'Tagesplan'),
       ids: liste.map(function (q) { return q.id; }),
-      modus: 'lernen',
-      neuGezaehlt: neuAnzahl
+      modus: 'lernen'
     });
     UI.gehe('lauf');
   }
@@ -366,12 +351,10 @@
     if (!ohneInterleave) {
       liste = U.interleave(faellig).concat(U.interleave(neu)).concat(U.mischen(rest));
     }
-    var neuAnzahl = neu.length;
     Sitzung.starten({
       typ: 'uebung', titel: titel,
       ids: liste.map(function (q) { return q.id; }),
-      modus: 'lernen',
-      neuGezaehlt: neuAnzahl
+      modus: 'lernen'
     });
     UI.gehe('lauf');
   }

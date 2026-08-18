@@ -72,9 +72,22 @@ const precache = [
   './icon-512.png'
 ].concat(bildDateien.map(f => './bilder/' + f));
 
+// Cache-Version aus dem INHALT ALLER ausgelieferten Dateien.
+// Wichtig: aendert sich irgendeine Datei, aendert sich der Cache-Name - sonst
+// bekaeme ein Geraet, das die App schon offline hat, nie ein Update.
+const hash = crypto.createHash('sha1');
+for (const rel of precache.slice().sort()) {
+  if (rel === './') continue;
+  const datei = path.join(OUT, rel.replace('./', ''));
+  if (!fs.existsSync(datei)) continue;
+  hash.update(rel).update(fs.readFileSync(datei));
+}
+const cacheVersion = hash.digest('hex').slice(0, 12);
+log('Cache-Version (alle Dateien):', cacheVersion);
+
 const swSrc = fs.readFileSync(path.join(__dirname, 'sw.template.js'), 'utf8');
 const sw = swSrc
-  .replace('__VERSION__', fingerprint)
+  .replace('__VERSION__', cacheVersion)
   .replace('__PRECACHE__', JSON.stringify(precache, null, 2));
 fs.writeFileSync(path.join(OUT, 'sw.js'), sw, 'utf8');
 log('geschrieben: sw.js  (' + precache.length + ' Dateien im Precache)');

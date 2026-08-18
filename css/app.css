@@ -153,6 +153,52 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .knopfreihe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
 .knopfreihe .knopf { flex: 1 1 auto; }
 
+/* ------------------------------------------------ Startseite: ruhig halten -- */
+.heute { display: flex; align-items: baseline; justify-content: space-between;
+         gap: .6rem; flex-wrap: wrap; margin: .3rem .2rem 1rem; }
+.heute-tag { font-size: 1.25rem; font-weight: 650; }
+.heute-rest { font-size: 1rem; font-weight: 600; color: var(--akzent); }
+
+/* Der eine grosse Knopf — soll die Startseite tragen. */
+.grossknopf {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .3rem; width: 100%; min-height: 108px; padding: 1.2rem 1rem;
+  background: var(--akzent); border: 0; border-radius: 16px; color: #fff;
+  font: inherit; cursor: pointer; box-shadow: 0 4px 16px rgba(76,154,255,.28);
+}
+[data-theme="hell"] .grossknopf { box-shadow: 0 4px 16px rgba(11,98,214,.25); }
+.grossknopf:active { transform: translateY(2px); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.gk-zeile1 { font-size: 1.5rem; font-weight: 700; letter-spacing: .01em; }
+.gk-zeile2 { font-size: .92rem; opacity: .92; }
+.gk-weiter { background: var(--gruen); box-shadow: 0 4px 16px rgba(62,207,142,.25); color: #06231a; }
+[data-theme="hell"] .gk-weiter { color: #fff; }
+
+.nebenreihe { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+.nebenlink {
+  flex: 1 1 auto; min-height: 44px; padding: .5rem .8rem;
+  background: none; border: 0; color: var(--text3);
+  font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px; border-radius: 8px;
+}
+.nebenlink:active { background: var(--bg3); }
+.ruhe { text-align: center; }
+.ruhe p { margin-bottom: .3rem; }
+
+/* Aufklappbares — hält die Startseite kurz, ohne etwas wegzunehmen. */
+.aufklapp { margin-top: .8rem; }
+.aufklapp > summary {
+  list-style: none; cursor: pointer; min-height: 48px;
+  display: flex; align-items: center; gap: .4rem;
+  font-size: .9rem; color: var(--text3); user-select: none;
+}
+.aufklapp > summary::-webkit-details-marker { display: none; }
+.aufklapp > summary::before { content: '▸'; transition: transform .15s; display: inline-block; }
+.aufklapp[open] > summary::before { transform: rotate(90deg); }
+.aufklapp.mehr > summary { justify-content: center; font-size: .95rem; font-weight: 600;
+  color: var(--text2); background: var(--bg2); border: 1px solid var(--linie);
+  border-radius: 10px; padding: 0 1rem; }
+.aufklapp.mehr[open] > summary { margin-bottom: .55rem; }
+
 /* -------------------------------------------------------------- Tagesplan -- */
 .plan-kopf { display: flex; justify-content: space-between; align-items: baseline;
              gap: .5rem; flex-wrap: wrap; margin-bottom: .7rem; }
@@ -183,10 +229,13 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 
 /* ------------------------------------------------------------ Fortschritt -- */
 .fz { margin-bottom: .9rem; }
-.fz-kopf { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; margin-bottom: .35rem; }
-.fz-name { font-size: .78rem; letter-spacing: .09em; color: var(--text3); flex: 1; }
-.fz-prozent { font-weight: 700; font-size: 1.05rem; }
-.fz-zahl { color: var(--text3); font-size: .82rem; width: 100%; }
+.fz-kopf { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .35rem; }
+.fz-name { font-size: .95rem; font-weight: 550; color: var(--text2); flex: 1; }
+.fz-prozent { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fz-prozent.rot { color: var(--rot); }
+.fz-prozent.gelb { color: var(--gelb); }
+.fz-prozent.gruen { color: var(--gruen); }
+.fz-zahl { color: var(--text3); font-size: .8rem; margin-top: .25rem; }
 .bar { height: 10px; background: var(--bg3); border-radius: 6px; overflow: hidden; }
 .bar-fuell { height: 100%; border-radius: 6px; transition: width .3s; }
 .bar-rot   { background: var(--rot); }

@@ -229,7 +229,7 @@
   Sitzung.aktuell = null;
 
   Sitzung.starten = function (cfg) {
-    // cfg: {typ, titel, ids, modus, zeitLimit, teilPunkte, neuGezaehlt}
+    // cfg: {typ, titel, ids, modus, zeitLimit}
     var s = {
       typ: cfg.typ,
       titel: cfg.titel,
@@ -243,7 +243,6 @@
       fertig: false
     };
     Sitzung.aktuell = s;
-    if (cfg.neuGezaehlt) St.neueHeuteZaehlen(cfg.neuGezaehlt);
     St.sitzungSpeichern(s);
     return s;
   };

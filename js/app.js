@@ -74,7 +74,21 @@
 
     // Service Worker
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      navigator.serviceWorker.register('./sw.js').catch(function (e) {
+      navigator.serviceWorker.register('./sw.js').then(function (reg) {
+        // Neue Fassung da? Einmal automatisch neu laden, damit das Handy nicht
+        // ewig auf einem alten Stand haengen bleibt.
+        reg.addEventListener('updatefound', function () {
+          var neu = reg.installing;
+          if (!neu) return;
+          neu.addEventListener('statechange', function () {
+            if (neu.state === 'installed' && navigator.serviceWorker.controller) {
+              UI.meldung('Neue Fassung geladen.');
+              setTimeout(function () { location.reload(); }, 800);
+            }
+          });
+        });
+        reg.update();
+      }).catch(function (e) {
         console.warn('Service Worker nicht registriert:', e);
       });
     }

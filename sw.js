@@ -1,5 +1,5 @@
 /* Service Worker - automatisch erzeugt von build/build-data.js */
-const VERSION = 'f8964c45ead6';
+const VERSION = '801178a548eb';
 const CACHE = 'chemie-lernapp-' + VERSION;
 const PRECACHE = [
   "./",

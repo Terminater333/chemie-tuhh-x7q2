@@ -163,7 +163,8 @@
         s.versuche | 0,
         s.geraten | 0,
         s.ignoriert ? 1 : 0,
-        s.wackelig ? 1 : 0
+        s.wackelig ? 1 : 0,
+        Math.round(((s.erst || 0) - BASIS) / U.MIN)
       ]);
     }
     return {
@@ -278,6 +279,7 @@
       z.geraten = r[8] | 0;
       z.ignoriert = !!r[9];
       z.wackelig = !!r[10];
+      z.erst = (typeof r[11] === 'number' && isFinite(r[11])) ? BASIS + r[11] * U.MIN : 0;
       neu.fragen[r[0]] = z;
     }
     St.daten = neu;
@@ -297,15 +299,21 @@
   St.sitzungLesen = function () { return St.daten.sitzung; };
   St.sitzungLoeschen = function () { St.daten.sitzung = null; St.speichern(); };
 
+  /**
+   * Wie viele bis dahin ungesehene Fragen heute schon dran waren.
+   * Wird aus den Daten abgeleitet, nicht mitgezaehlt - eine abgebrochene
+   * Sitzung darf das Tagessoll nicht aufbrauchen.
+   */
   St.neueHeute = function () {
-    var k = U.tagKey();
-    return (St.daten.tagesplan[k] && St.daten.tagesplan[k].neu) || 0;
-  };
-  St.neueHeuteZaehlen = function (n) {
-    var k = U.tagKey();
-    if (!St.daten.tagesplan[k]) St.daten.tagesplan[k] = { neu: 0 };
-    St.daten.tagesplan[k].neu += n;
-    St.speichern();
+    var heute = U.tagKey();
+    var n = 0;
+    for (var id in St.daten.fragen) {
+      var z = St.daten.fragen[id];
+      if (!z || !z.versuche) continue;
+      var erst = z.erst || (z.verlauf && z.verlauf.length ? z.verlauf[0].t : 0);
+      if (erst && U.tagKey(erst) === heute) n++;
+    }
+    return n;
   };
 
   global.St = St;
