@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "chemie",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["build/server.js"],
+      "port": 8123
+    }
+  ]
+}

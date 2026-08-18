@@ -1,0 +1,17 @@
+{
+  "name": "Chemie TUHH — Lern-App",
+  "short_name": "Chemie",
+  "description": "Lern-App für die Chemie-Klausur der TUHH am 24.08.2026.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#12161c",
+  "theme_color": "#12161c",
+  "lang": "de",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
